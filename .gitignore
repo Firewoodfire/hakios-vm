@@ -10,8 +10,8 @@ captures/
 *.hprof
 
 # 大体积二进制资产：不随源码发布（见 BUILD.md）
-image/
-dist/
+/image/
+/dist/
 *.apk
 *.aab
 app/src/main/jniLibs/**/*.so
