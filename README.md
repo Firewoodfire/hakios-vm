@@ -22,6 +22,10 @@ APK 被切成两个分卷附件，下载后拼回并校验：
 
 构建与补齐方式见 [BUILD.md](BUILD.md)。
 
+从源码构建时，先跑 `./tools/check-assets.sh`：它逐项列出缺的运行时文件（QEMU 原生库、固件、
+loader、payload、系统镜像）。缺件不会静默失败——`assembleDebug` 会提示，装上去点「启动」会停在
+「运行文件不完整」并列出缺哪一项。详见 [BUILD.md](BUILD.md)。
+
 功能进度如实标注：
 
 | 路径 | 状态 |

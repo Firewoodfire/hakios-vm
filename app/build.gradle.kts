@@ -98,3 +98,40 @@ dependencies {
     // UnsatisfiedLinkError（conscrypt-openjdk-uber 里也没有这个 ABI）。
     // 所以 UI 类测试只能在 x86_64 主机/真机上跑；纯逻辑测试（显示几何、参数、SoC 表）不受影响。
 }
+
+// ---------------------------------------------------------------------------
+// 源码仓库故意不带运行时二进制（见仓库根目录 BUILD.md）。
+// 缺件时不要让开发者靠「装上去点启动」才发现，这里在编译前直接说清楚。
+// 只告警不中断：纯逻辑单元测试不需要这些文件，CI 也要能跑。
+// ---------------------------------------------------------------------------
+// 提示一律用 ASCII：Gradle 的控制台编码跟随 locale，非 UTF-8 环境下中文会变成问号。
+val runtimeAssets = listOf(
+    "src/main/jniLibs/arm64-v8a/libqemu-system-aarch64.so" to "QEMU executable",
+    "src/main/assets/firmware/AAVMF_CODE.fd.gzp" to "AAVMF firmware",
+    "src/main/assets/firmware/AAVMF_VARS.fd.gzp" to "AAVMF vars template",
+    "src/main/assets/hakios/loader.efi" to "loader.efi",
+    "src/main/assets/hakios/payload.bin" to "kernel payload",
+)
+
+val checkRuntimeAssets by tasks.registering {
+    description = "Report runtime binaries that the source repository does not ship"
+    group = "help"
+    doLast {
+        val missing = runtimeAssets.filter { (path, _) -> !file(path).exists() }
+        if (missing.isEmpty()) {
+            logger.lifecycle("Runtime binaries: all present.")
+            return@doLast
+        }
+        logger.warn(
+            "\n============================================================\n" +
+                "Runtime binaries missing: ${missing.size}. The APK will build and install,\n" +
+                "but starting the VM will stop at \"incomplete runtime files\":\n" +
+                missing.joinToString("\n") { (path, name) -> "  - $name  ($path)" } +
+                "\n\nSee BUILD.md, or run tools/check-assets.sh for the full checklist.\n" +
+                "Unit tests do not need these files.\n" +
+                "============================================================\n"
+        )
+    }
+}
+
+tasks.named("preBuild") { dependsOn(checkRuntimeAssets) }

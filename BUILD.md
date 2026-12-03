@@ -8,6 +8,25 @@
 本仓库按「源码 + 脚本」发布。下面这些文件体积过大、或属于第三方/Apple 的二进制，
 **不进入 Git**，需要你自己准备到对应路径，否则 `assembleDebug` 能编过但装出来跑不起来。
 
+## 克隆之后先跑这个
+
+```sh
+./tools/check-assets.sh          # 逐项检查，缺什么、去哪拿都写清楚
+./tools/check-assets.sh --pack   # 检查通过后直接打包 APK
+```
+
+缺件时**不会静默失败**，各阶段表现如下：
+
+| 阶段 | 缺件时的表现 |
+|---|---|
+| `assembleDebug` | 照常成功；`preBuild` 会先打印 `Runtime binaries missing: N` 和具体路径 |
+| 安装后点「启动」 | 停在「运行文件不完整」，逐条列出缺哪一项（`VmService` 的 preflight 拦截，不会闪退或卡死） |
+| `testDebugUnitTest` | 纯逻辑测试照常通过；依赖真实 payload / 镜像的用例用 `assumeTrue` 自动 skip |
+| `tools/pack-image.sh` | 直接失败：没有镜像分卷 |
+
+也就是说：**别人克隆下来能编译、能跑单元测试、能读懂代码，但装出的 APK 起不来虚拟机**。
+这是有意的取舍——不放二进制是为了仓库能公开、也不夹带 Apple 的固件与镜像。
+
 ## 需要补齐的文件
 
 | 路径 | 大小 | 来源 |
