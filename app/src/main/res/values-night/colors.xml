@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_background">#101115</color>
+    <color name="app_surface">#1D2027</color>
+    <color name="app_surface_alt">#292D36</color>
+    <color name="app_text">#F1F3F7</color>
+    <color name="app_text_secondary">#B5BDCD</color>
+    <color name="app_text_tertiary">#A0AABD</color>
+    <color name="app_divider">#353B47</color>
+    <color name="app_accent">#76ACFF</color>
+    <color name="app_accent_pressed">#9EC4FF</color>
+    <color name="app_accent_soft">#233853</color>
+    <color name="app_on_accent">#102342</color>
+    <color name="app_disabled">#3B424F</color>
+    <color name="app_switch_off">#515A69</color>
+    <color name="app_danger">#FF8C9B</color>
+    <color name="app_success">#74D8A6</color>
+    <bool name="light_system_bars">false</bool>
+</resources>

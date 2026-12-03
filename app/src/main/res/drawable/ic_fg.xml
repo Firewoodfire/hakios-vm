@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应图标前景：108dp 画布，内容压在中间 66dp 的安全区里 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M38,34 L70,34 A6,6 0 0 1 76,40 L76,68 A6,6 0 0 1 70,74 L38,74 A6,6 0 0 1 32,68 L32,40 A6,6 0 0 1 38,34 Z"
+        android:strokeColor="#8CC4FF"
+        android:strokeWidth="3" />
+
+    <path
+        android:pathData="M42,44 L49,52 L42,60"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.5" />
+
+    <path
+        android:pathData="M54,60 L64,60"
+        android:strokeColor="#5AC8FA"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+</vector>

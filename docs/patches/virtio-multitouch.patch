@@ -1,0 +1,99 @@
+--- a/drivers/input/hakios.virtio_input.c
++++ b/drivers/input/hakios.virtio_input.c
+@@ -95,9 +95,16 @@
+ #define ABS_X                   0
+ #define ABS_Y                   1
+ #define ABS_RANGE               0x7fff          /* QEMU's tablet: 0..0x7fff across the screen */
++#define ABS_MT_SLOT             0x2f            /* multi-touch, Linux protocol B (virtio-multitouch) */
++#define ABS_MT_POSITION_X       0x35
++#define ABS_MT_POSITION_Y       0x36
++#define ABS_MT_TRACKING_ID      0x39
+ #define BTN_LEFT                0x110
+ #define BTN_TOUCH               0x14a
+ 
++/* How many fingers the guest is told about; Darwin's HID stack takes ten. */
++#define MAX_FINGERS             10
++
+ struct input_device {
+ 	vm_offset_t             regs;
+ 	struct vq_avail *       avail;
+@@ -107,6 +114,13 @@
+ 	/* the pointer */
+ 	uint32_t                x, y;
+ 	bool                    pressed, touching, moved;
++	/* multi-touch: the slots say where the fingers are, down[] what the guest was told */
++	bool                    mt;
++	int32_t                 slot;
++	int32_t                 id[MAX_FINGERS];        /* tracking id per slot; -1 = no contact */
++	uint32_t                fx[MAX_FINGERS], fy[MAX_FINGERS];
++	bool                    down[MAX_FINGERS];
++	bool                    dirty[MAX_FINGERS];
+ };
+ 
+ #define MAX_DEVICES     4
+@@ -219,6 +233,27 @@
+ 		} else if (e->code == ABS_Y) {
+ 			d->y = e->value * 65535 / ABS_RANGE;
+ 			d->moved = true;
++		} else if (e->code == ABS_MT_SLOT) {
++			/* protocol B: every following ABS_MT_* belongs to this slot */
++			d->mt = true;
++			d->slot = (e->value >= 0 && e->value < MAX_FINGERS) ? (int32_t)e->value : 0;
++		} else if (e->code == ABS_MT_TRACKING_ID) {
++			/* a tracking id of -1 is the slot's contact lifting */
++			d->mt = true;
++			if (d->slot >= 0 && d->slot < MAX_FINGERS) {
++				d->id[d->slot] = (int32_t)e->value;
++				d->dirty[d->slot] = true;
++			}
++		} else if (e->code == ABS_MT_POSITION_X) {
++			if (d->slot >= 0 && d->slot < MAX_FINGERS) {
++				d->fx[d->slot] = e->value * 65535 / ABS_RANGE;
++				d->dirty[d->slot] = true;
++			}
++		} else if (e->code == ABS_MT_POSITION_Y) {
++			if (d->slot >= 0 && d->slot < MAX_FINGERS) {
++				d->fy[d->slot] = e->value * 65535 / ABS_RANGE;
++				d->dirty[d->slot] = true;
++			}
+ 		}
+ 		break;
+ 	case EV_KEY:
+@@ -236,6 +271,26 @@
+ 		}
+ 		break;
+ 	case EV_SYN:
++		if (d->mt) {
++			/* one report per finger that changed: down, move, up, in that order of arrival */
++			for (int i = 0; i < MAX_FINGERS; i++) {
++				bool present = d->id[i] >= 0;
++
++				if (present && !d->down[i]) {
++					hakios_touch_post(HAKIOS_TOUCH_DOWN, i, d->fx[i], d->fy[i]);
++					d->down[i] = true;
++					d->dirty[i] = false;
++				} else if (present && d->down[i] && d->dirty[i]) {
++					hakios_touch_post(HAKIOS_TOUCH_MOVE, i, d->fx[i], d->fy[i]);
++					d->dirty[i] = false;
++				} else if (!present && d->down[i]) {
++					hakios_touch_post(HAKIOS_TOUCH_UP, i, d->fx[i], d->fy[i]);
++					d->down[i] = false;
++					d->dirty[i] = false;
++				}
++			}
++			break;
++		}
+ 		if (d->pressed && !d->touching) {
+ 			hakios_touch_post(HAKIOS_TOUCH_DOWN, 0, d->x, d->y);
+ 		} else if (d->pressed && d->moved) {
+@@ -352,6 +407,10 @@
+ 	for (int slot = 0; slot < VIRTIO_SLOTS && device_count < MAX_DEVICES; slot++) {
+ 		struct input_device *d = &devices[device_count];
+ 
++		memset(d, 0, sizeof(*d));
++		for (int i = 0; i < MAX_FINGERS; i++) {
++			d->id[i] = -1;          /* no contact in any slot yet */
++		}
+ 		d->regs = bus + (vm_offset_t)slot * VIRTIO_SLOT_SIZE;
+ 		if (reg_read(d, VIRTIO_MAGIC) != 0x74726976 || reg_read(d, VIRTIO_DEVICE_ID) != VIRTIO_ID_INPUT) {
+ 			continue;

@@ -1,0 +1,44 @@
+# 构建说明（源码仓库不含二进制）
+
+本仓库按「源码 + 脚本」发布。下面这些文件体积过大、或属于第三方/Apple 的二进制，
+**不进入 Git**，需要你自己准备到对应路径，否则 `assembleDebug` 能编过但装出来跑不起来。
+
+## 需要补齐的文件
+
+| 路径 | 大小 | 来源 |
+|---|---|---|
+| `app/src/main/jniLibs/arm64-v8a/lib*.so` | ~143 MB | Termux 的 arm64 QEMU 构建，`patchelf` 改 rpath 为 `$ORIGIN` 并重命名为 `lib*.so`，见 README「内置的 QEMU 是怎么来的」 |
+| `app/src/main/assets/hakios/payload.bin` | 23 MB | `tools/rebuild-payload.py` 用内核 + `root.apfs` + `rdres` 生成 |
+| `app/src/main/assets/hakios/loader.efi` | 69 KB | `mkidentity.sh` 从 `DeviceTree.d22ap.im4p` 生成，clang + lld-link 编译 |
+| `app/src/main/assets/firmware/AAVMF_CODE.fd.gzp`、`AAVMF_VARS.fd.gzp` | 1.3 MB | Debian `qemu-efi-aarch64`，gzip 后改后缀为 `.gzp` |
+| `app/src/main/assets/firmware/gunyah-boot.fd` | 4 MB | 仅 Gunyah 路径需要，从设备固件提取 |
+| `image/assets/system/system.apfs.hki.*` | 2.3 GB | iOS 16.5 的 `system.apfs`，由 `tools/prepare-images.sh` + `tools/embed-image.py` 分卷 |
+
+`.gitignore` 已经把这些路径排除，`git status` 不会提示它们。
+
+## 编译
+
+```sh
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64
+export ANDROID_BUILD_TOOLS=<你的 build-tools 目录>
+./gradlew --offline --no-daemon :app:assembleDebug :app:testDebugUnitTest \
+  -Pandroid.aapt2FromMavenOverride=<aapt2 的绝对路径>
+```
+
+- AGP 8.5.2 / Gradle 8.7 / JDK 17 / compileSdk 34 / minSdk 26，只出 arm64。
+- 纯逻辑单元测试可以直接跑；Robolectric 的 UI 测试在 aarch64 Linux 上会因为缺 conscrypt 原生库而失败，
+  这是环境限制，不是代码问题。
+
+## 打包成可安装的 APK
+
+```sh
+bash tools/pack-image.sh app/build/outputs/apk/debug/app-debug.apk ../HakiosVM-x.y.z-gunyah.apk
+```
+
+`pack-image.sh` 会把系统镜像分卷追加进 APK（不压缩）、4 字节对齐并签名。产物 2.3–2.4 GB。
+
+## 关于 Gunyah
+
+1.2.x 的 Gunyah 路径需要设备暴露 `/dev/gunyah` 并且 root 可用。它当前只用于**限时串口诊断**：
+能创建 VM、拿到串口输出，但 fw_cfg DMA 在 `0x09020010` 处退出码 86，还没进入内核，
+所以**没有 iOS 画面**。不要把「VM 起来了」当成「iOS 跑起来了」。

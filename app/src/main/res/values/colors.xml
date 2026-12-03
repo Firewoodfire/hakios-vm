@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0065D9</color>
+    <color name="app_background">#F4F5F7</color>
+    <color name="app_surface">#FFFFFF</color>
+    <color name="app_surface_alt">#EBEEF3</color>
+    <color name="app_text">#1D2129</color>
+    <color name="app_text_secondary">#596273</color>
+    <color name="app_text_tertiary">#697384</color>
+    <color name="app_divider">#E7EAF0</color>
+    <color name="app_accent">#0065D9</color>
+    <color name="app_accent_pressed">#0054B8</color>
+    <color name="app_accent_soft">#E7F0FF</color>
+    <color name="app_on_accent">#FFFFFF</color>
+    <color name="app_disabled">#DDE2EA</color>
+    <color name="app_switch_off">#C6CCD6</color>
+    <color name="app_danger">#BE2D42</color>
+    <color name="app_success">#177D4D</color>
+    <color name="terminal_background">#10141B</color>
+    <color name="terminal_text">#CFD9E8</color>
+    <bool name="light_system_bars">true</bool>
+</resources>

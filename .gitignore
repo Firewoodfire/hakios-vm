@@ -1,0 +1,26 @@
+# 构建产物
+build/
+app/build/
+.gradle/
+*.iml
+.idea/
+.DS_Store
+local.properties
+captures/
+*.hprof
+
+# 大体积二进制资产：不随源码发布（见 BUILD.md）
+image/
+dist/
+*.apk
+*.aab
+app/src/main/jniLibs/**/*.so
+app/src/main/assets/hakios/*.bin
+app/src/main/assets/hakios/*.efi
+app/src/main/assets/firmware/*.gzp
+app/src/main/assets/firmware/*.fd
+app/src/main/assets/system/
+
+# 工具缓存
+tools/__pycache__/
+*.pyc
