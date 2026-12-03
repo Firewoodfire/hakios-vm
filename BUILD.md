@@ -1,5 +1,10 @@
 # 构建说明（源码仓库不含二进制）
 
+**想直接用成品**：去 [Releases](https://github.com/Firewoodfire/hakios-vm/releases) 下载 APK 分卷，
+用 `tools/join-apk.sh` 拼回并校验哈希，再 `adb install -r`。不需要自己编译。
+
+想自己构建，看下面这些需要补齐的文件。
+
 本仓库按「源码 + 脚本」发布。下面这些文件体积过大、或属于第三方/Apple 的二进制，
 **不进入 Git**，需要你自己准备到对应路径，否则 `assembleDebug` 能编过但装出来跑不起来。
 

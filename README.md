@@ -9,8 +9,18 @@ XNU 内核 + iOS 16.5 用户态，把画面和触摸做成一个全屏应用。
 
 ## 当前状态（1.2.28）
 
-本仓库**只发布源码**。APK、QEMU 原生库、固件与 iOS 系统镜像都不在这里：APK 单个就有 2.3–2.4 GB，
-超过 GitHub 的 2 GiB 附件上限；系统镜像与 Apple 固件也不适合随源码分发。构建与补齐方式见 [BUILD.md](BUILD.md)。
+本仓库的 **Git 里只放源码**：QEMU 原生库、固件与 iOS 系统镜像体积太大（单个 APK 就有 2.3–2.4 GB，
+超过 GitHub 的 Git 单文件 100 MB 与 Release 附件 2 GiB 限制），也不适合随源码分发。
+
+**成品在 Release 里**：[v1.2.28-gunyah](https://github.com/Firewoodfire/hakios-vm/releases/tag/v1.2.28-gunyah)。
+APK 被切成两个分卷附件，下载后拼回并校验：
+
+```sh
+./tools/join-apk.sh HakiosVM-1.2.28-gunyah.apk.part-*.bin
+# 期望 SHA-256：5aab6aeb27c7e8cb5df80899c136226b610be6ecacfe9533a53de63c41b33655
+```
+
+构建与补齐方式见 [BUILD.md](BUILD.md)。
 
 功能进度如实标注：
 
