@@ -15,6 +15,22 @@
 ./tools/check-assets.sh --pack   # 检查通过后直接打包 APK
 ```
 
+### 少踩一个坑：直接下「可再分发包」
+
+QEMU 与依赖库（143 MB）和 AAVMF 固件不用自己从 Termux/Debian 折腾，
+Release 里有一个只含**可再分发**部分的压缩包：
+
+```sh
+curl -LO https://github.com/Firewoodfire/hakios-vm/releases/download/v1.2.28-gunyah/hakios-runtime-deps-1.2.28.tar.gz
+./tools/unpack-runtime.sh hakios-runtime-deps-1.2.28.tar.gz
+```
+
+脚本会先校验包内每个文件的 SHA-256，再解到正确路径，最后跑一遍 `check-assets.sh`。
+许可与来源写在 `third_party/RUNTIME-NOTICE.md`（QEMU 是 GPL-2.0，AAVMF 是 BSD-2-Clause-Patent）。
+
+**包里没有 Apple 派生的三样**：`payload.bin`、`loader.efi`、`system.apfs.hki.*`。
+它们不随本项目分发，必须自己准备，这一点无法通过打包绕过。
+
 缺件时**不会静默失败**，各阶段表现如下：
 
 | 阶段 | 缺件时的表现 |

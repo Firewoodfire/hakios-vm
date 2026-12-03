@@ -22,6 +22,10 @@ APK 被切成两个分卷附件，下载后拼回并校验：
 
 构建与补齐方式见 [BUILD.md](BUILD.md)。
 
+如果不想自己折腾 QEMU 交叉编译，Release 里另有一个**可再分发依赖包**（QEMU + 依赖库 + AAVMF 固件），
+用 `./tools/unpack-runtime.sh` 解开即可；署名与许可见 [third_party/RUNTIME-NOTICE.md](third_party/RUNTIME-NOTICE.md)。
+Apple 派生的 payload、loader 与系统镜像仍然不随仓库分发。
+
 从源码构建时，先跑 `./tools/check-assets.sh`：它逐项列出缺的运行时文件（QEMU 原生库、固件、
 loader、payload、系统镜像）。缺件不会静默失败——`assembleDebug` 会提示，装上去点「启动」会停在
 「运行文件不完整」并列出缺哪一项。详见 [BUILD.md](BUILD.md)。
