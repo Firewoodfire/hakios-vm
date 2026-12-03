@@ -66,8 +66,26 @@ export ANDROID_BUILD_TOOLS=<你的 build-tools 目录>
 ```
 
 - AGP 8.5.2 / Gradle 8.7 / JDK 17 / compileSdk 34 / minSdk 26，只出 arm64。
-- 纯逻辑单元测试可以直接跑；Robolectric 的 UI 测试在 aarch64 Linux 上会因为缺 conscrypt 原生库而失败，
-  这是环境限制，不是代码问题。
+### 测试：全量是红的，纯逻辑子集是绿的
+
+`./gradlew testDebugUnitTest` 在当前状态下共 158 个用例、**23 个失败**，原因分两类，
+都不是「缺资产」造成的：
+
+| 数量 | 失败原因 | 说明 |
+|---|---|---|
+| 22 | `UnsatisfiedLinkError: no conscrypt_openjdk_jni-linux-aarch_64` | Robolectric 在缺少 x86_64 conscrypt 原生库的环境（aarch64 Linux）上起不来，换 x86_64 主机或真机会消失 |
+| 1 | `RealPayloadTest`：expected 16809112, was 19804856 | 测试里写死的 payload 尺寸与当前 `payload.bin` 版本不同步，已知夹具漂移，待修 |
+
+去掉这两类之后，纯逻辑子集 79 个用例全绿：
+
+```sh
+./gradlew --offline --no-daemon :app:testDebugUnitTest \
+  --tests 'dev.hakios.vm.SettingsCategoryTest' --tests 'dev.hakios.vm.MemoryCleanupPolicyTest' \
+  --tests 'dev.hakios.vm.GunyahResourcesTest' --tests 'dev.hakios.vm.GunyahRunTest' \
+  --tests 'dev.hakios.vm.LogFilesTest' --tests 'dev.hakios.vm.LogRetentionTest' \
+  --tests 'dev.hakios.vm.QemuDiagnosticsTest' --tests 'dev.hakios.vm.PayloadTest' \
+  --tests 'dev.hakios.vm.BootArgsTest' --tests 'dev.hakios.vm.VmBeatTest'
+```
 
 ## 打包成可安装的 APK
 
