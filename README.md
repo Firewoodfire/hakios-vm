@@ -30,6 +30,11 @@ Apple 派生的 payload、loader 与系统镜像仍然不随仓库分发。
 loader、payload、系统镜像）。缺件不会静默失败——`assembleDebug` 会提示，装上去点「启动」会停在
 「运行文件不完整」并列出缺哪一项。详见 [BUILD.md](BUILD.md)。
 
+> **完整的情况说明见 [docs/STATUS.md](docs/STATUS.md)**：能做什么、缺什么、为什么缺、验证到哪一步、已知问题。
+
+一句话版本：**这个仓库能编译、能跑逻辑测试、能装成品，但源码本身开不了机**——
+`payload.bin`、`loader.efi`、`system.apfs.hki.*` 是 Apple 派生的内容，不随仓库分发，必须自备。
+
 功能进度如实标注：
 
 | 路径 | 状态 |
